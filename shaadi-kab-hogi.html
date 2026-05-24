@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💍 Teri Shaadi Kab Hogi?</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Playfair+Display:wght@700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f0c040;
+    --deep-red: #8B0000;
+    --rose: #e8476a;
+    --cream: #fff8f0;
+    --dark: #1a0a0a;
+    --pink-light: #ffd6e0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--dark);
+    color: var(--cream);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Decorative background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(139,0,0,0.3) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(232,71,106,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(240,192,64,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating hearts */
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .heart-float {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0.08;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.1; }
+    90% { opacity: 0.08; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    text-align: center;
+  }
+
+  /* Header */
+  .header-emoji {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 8vw, 3rem);
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1.1;
+    text-shadow: 0 0 40px rgba(240,192,64,0.4);
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: rgba(255,248,240,0.5);
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Card */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(240,192,64,0.1);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    text-align: left;
+  }
+
+  input[type="text"], input[type="date"], select {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--cream);
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]::placeholder { color: rgba(255,248,240,0.3); }
+
+  input:focus, select:focus {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(232,71,106,0.15);
+  }
+
+  select option { background: #2a1010; color: var(--cream); }
+
+  /* Button */
+  .btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--rose), var(--deep-red));
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(232,71,106,0.4);
+    letter-spacing: 0.02em;
+    margin-top: 0.5rem;
+  }
+
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(232,71,106,0.5); }
+  .btn:active { transform: translateY(0); }
+
+  /* Loading */
+  .loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 0;
+  }
+
+  .loading-text {
+    font-size: 1rem;
+    color: rgba(255,248,240,0.7);
+    animation: blink 1s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .spinner {
+    width: 50px; height: 50px;
+    border: 3px solid rgba(240,192,64,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Result */
+  .result {
+    display: none;
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-emoji { font-size: 3.5rem; display: block; margin-bottom: 0.5rem; }
+
+  .result-date {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(240,192,64,0.5);
+    margin: 0.5rem 0;
+    line-height: 1.2;
+  }
+
+  .result-msg {
+    font-size: 1rem;
+    color: rgba(255,248,240,0.8);
+    line-height: 1.6;
+    margin: 1rem 0 1.5rem;
+    padding: 1rem;
+    background: rgba(240,192,64,0.07);
+    border-radius: 10px;
+    border-left: 3px solid var(--gold);
+  }
+
+  .result-tag {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin: 0.3rem;
+  }
+
+  .tag-red { background: rgba(139,0,0,0.4); border: 1px solid rgba(139,0,0,0.6); color: #ffaaaa; }
+  .tag-gold { background: rgba(240,192,64,0.15); border: 1px solid rgba(240,192,64,0.4); color: var(--gold); }
+  .tag-pink { background: rgba(232,71,106,0.2); border: 1px solid rgba(232,71,106,0.4); color: #ffaabb; }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: #25D366;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 0.4rem;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+
+  .share-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+  .share-btn.copy-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .try-again {
+    background: none;
+    border: 1px solid rgba(240,192,64,0.3);
+    color: var(--gold);
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+    transition: background 0.2s;
+  }
+
+  .try-again:hover { background: rgba(240,192,64,0.1); }
+
+  /* Ad placeholder */
+  .ad-box {
+    margin: 2rem 0 0;
+    padding: 1rem;
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: 10px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(240,192,64,0.3), transparent);
+    margin: 1.5rem 0;
+  }
+
+  .footer {
+    margin-top: 3rem;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.15);
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 999;
+    animation: confettiFall 3s ease-in forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-bg" id="heartsContainer"></div>
+
+<div class="container">
+  <span class="header-emoji">💍</span>
+  <h1>Teri Shaadi<br>Kab Hogi?</h1>
+  <p class="subtitle">100% Scientific Calculator 😂 • Totally Sach</p>
+
+  <!-- Ad Box Top -->
+  <div class="ad-box">Advertisement</div>
+
+  <div style="margin-top:1.5rem"></div>
+
+  <!-- Form Card -->
+  <div class="card" id="formCard">
+    <label class="field-label">Aap Ka Naam</label>
+    <input type="text" id="name" placeholder="Apna naam likhiye..." maxlength="30">
+
+    <label class="field-label">Janm Tithi (Date of Birth)</label>
+    <input type="date" id="dob">
+
+    <label class="field-label">Gender</label>
+    <select id="gender">
+      <option value="">-- Chuniye --</option>
+      <option value="ladka">Ladka 👦</option>
+      <option value="ladki">Ladki 👧</option>
+      <option value="other">Batana Nahi Chahte 🙂</option>
+    </select>
+
+    <label class="field-label">Abhi Aap Kahan Hain Zindagi Mein?</label>
+    <select id="status">
+      <option value="">-- Chuniye --</option>
+      <option value="single">Abhi Single Hoon 😊</option>
+      <option value="crush">Koi Pasand Hai, Baat Nahi Hui 😳</option>
+      <option value="almost">Dosti Kuch Zyada Ho Gayi Hai 😏</option>
+      <option value="committed">Relationship Mein Hoon 😍</option>
+    </select>
+
+    <button class="btn" onclick="calculate()">🔮 Jaano Apni Taqdir!</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="card" id="loadingCard" style="display:none;">
+    <div class="loading" style="display:flex;">
+      <div class="spinner"></div>
+      <p class="loading-text" id="loadingText">Kundali dekh raha hoon... 🔭</p>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="card result" id="resultCard">
+    <span class="result-emoji" id="resultEmoji">💒</span>
+    <div style="font-size:0.85rem; color:rgba(255,248,240,0.5); text-transform:uppercase; letter-spacing:0.1em;">Teri Shaadi Hogi</div>
+    <div class="result-date" id="resultDate">15 February, 2026</div>
+
+    <div class="result-msg" id="resultMsg">Loading...</div>
+
+    <div id="resultTags"></div>
+
+    <div class="divider"></div>
+
+    <div style="font-size:0.85rem; color:rgba(255,248,240,0.5); margin-bottom:0.8rem;">Dosto ko bhi batao! 👇</div>
+
+    <button class="share-btn" onclick="shareWhatsApp()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      WhatsApp Share
+    </button>
+    <button class="share-btn copy-btn" onclick="copyResult()">📋 Copy Karo</button>
+
+    <br>
+    <button class="try-again" onclick="tryAgain()">↩ Dobara Try Karo</button>
+  </div>
+
+  <!-- Ad Box Bottom -->
+  <div class="ad-box" style="margin-top:1.5rem;">Advertisement</div>
+
+  <div class="footer">
+    <p>😂 Yeh sirf fun ke liye hai — seriously mat lena!</p>
+    <p style="margin-top:0.3rem;">© 2025 ShaadiBatao.fun</p>
+  </div>
+</div>
+
+<script>
+  // Generate floating hearts
+  const heartsContainer = document.getElementById('heartsContainer');
+  const emojis = ['💕','💍','🌸','❤️','💒','✨','🌺','💫'];
+  for (let i = 0; i < 20; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart-float';
+    heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.animationDuration = (8 + Math.random() * 12) + 's';
+    heart.style.animationDelay = (Math.random() * 10) + 's';
+    heart.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    heartsContainer.appendChild(heart);
+  }
+
+  const loadingMessages = [
+    "Kundali dekh raha hoon... 🔭",
+    "Graho ka hisab laga raha hoon... ⭐",
+    "Mars aur Venus se pooch raha hoon... 🪐",
+    "Tere haath ki lakeeron ko scan kar raha hoon... 🖐️",
+    "Aakhri calculation chal rahi hai... 🧮"
+  ];
+
+  const funnyMessages = [
+    { emoji: "💒", msg: "Bhai/Behen, agli Basant Panchami ke liye shagun le aao! Rishtedar already plan kar rahe hain.", tags: ["Taiyar Raho 🎊", "Mehendi Wali Raat 🌙", "Baraat Ready 🐴"] },
+    { emoji: "🎉", msg: "Waah! Tere stars bahut strong hain. Shaadi ke baad honeymoon bhi hoga — Manali ya Goa? Budget decide karo!", tags: ["Shagun Ready 💰", "Invite List Banao 📋", "DJ Book Karo 🎵"] },
+    { emoji: "😅", msg: "Arrey yaar, abhi thoda time hai. Tab tak apne crush ko WhatsApp karo — blue tick toh milegi!", tags: ["Patience Rakho 🧘", "Gym Join Karo 💪", "Kuch Karo Yaar 😂"] },
+    { emoji: "🌺", msg: "Planets bol rahe hain — shaadi hogi, lekin pehle apni life mein thoda drama aur aayega. Story interesting hai!", tags: ["Drama Incoming 🎭", "Love is On the Way ❤️", "Buckle Up! 🎢"] },
+    { emoji: "💍", msg: "Oh ho! Itni jaldi? Shaadi ke liye lehenga/sherwani ki fitting karwana shuru karo — date pakki lag rahi hai!", tags: ["Jaldi Karo ⏰", "Shopping Time 🛍️", "Family Alert! 👨‍👩‍👧"] },
+    { emoji: "🥳", msg: "Confirmed! Teri shaadi mein paneer ki sabzi zaroor hogi. Aur band bajega — sab naachenge!", tags: ["Menu Ready 🍽️", "Band Baja Barat 🎺", "Dance Floor Open 💃"] },
+  ];
+
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const muhuratsMonths = ["February","April","May","November","December","January"];
+
+  function getRandomDate(name, dob) {
+    // Pseudo-random based on inputs for consistency
+    let seed = 0;
+    for (let c of (name + dob)) seed += c.charCodeAt(0);
+
+    const year = 2025 + (seed % 4);
+    const month = muhuratsMonths[seed % muhuratsMonths.length];
+    const day = 5 + (seed % 20);
+    return `${day} ${month}, ${year}`;
+  }
+
+  function calculate() {
+    const name = document.getElementById('name').value.trim();
+    const dob = document.getElementById('dob').value;
+    const gender = document.getElementById('gender').value;
+    const status = document.getElementById('status').value;
+
+    if (!name || !dob || !gender || !status) {
+      alert('Yaar, puri details bharo pehle! 😅');
+      return;
+    }
+
+    // Show loading
+    document.getElementById('formCard').style.display = 'none';
+    document.getElementById('loadingCard').style.display = 'block';
+
+    let msgIndex = 0;
+    const interval = setInterval(() => {
+      document.getElementById('loadingText').textContent = loadingMessages[msgIndex % loadingMessages.length];
+      msgIndex++;
+    }, 700);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      showResult(name, dob);
+    }, 3500);
+  }
+
+  function showResult(name, dob) {
+    let seed = 0;
+    for (let c of (name + dob)) seed += c.charCodeAt(0);
+
+    const resultData = funnyMessages[seed % funnyMessages.length];
+    const date = getRandomDate(name, dob);
+
+    document.getElementById('resultEmoji').textContent = resultData.emoji;
+    document.getElementById('resultDate').textContent = date;
+    document.getElementById('resultMsg').innerHTML = `<strong>${name}</strong>, ${resultData.msg}`;
+
+    const tagsEl = document.getElementById('resultTags');
+    const tagClasses = ['tag-gold', 'tag-red', 'tag-pink'];
+    tagsEl.innerHTML = resultData.tags.map((t, i) =>
+      `<span class="result-tag ${tagClasses[i % 3]}">${t}</span>`
+    ).join('');
+
+    document.getElementById('loadingCard').style.display = 'none';
+
+    const resultCard = document.getElementById('resultCard');
+    resultCard.style.display = 'block';
+
+    launchConfetti();
+
+    // Store for sharing
+    window._shadiName = name;
+    window._shadiDate = date;
+  }
+
+  function launchConfetti() {
+    const colors = ['#f0c040','#e8476a','#ff69b4','#ffffff','#8B0000','#ffd700'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDelay = Math.random() * 0.5 + 's';
+        el.style.transform = `rotate(${Math.random()*360}deg)`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }, i * 30);
+    }
+  }
+
+  function shareWhatsApp() {
+    const msg = `💍 *Meri Shaadi Ki Date Pata Chal Gayi!*\n\n${window._shadiName} ki shaadi hogi: *${window._shadiDate}* 🎉\n\nTu bhi check kar! 👇\nshaadibatao.fun`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  function copyResult() {
+    const msg = `💍 Meri Shaadi Ki Date: ${window._shadiDate}\n\nCheck kar tu bhi: shaadibatao.fun`;
+    navigator.clipboard.writeText(msg).then(() => {
+      alert('Copy ho gaya! 📋 Ab paste karo jahan chahiye 😄');
+    });
+  }
+
+  function tryAgain() {
+    document.getElementById('resultCard').style.display = 'none';
+    document.getElementById('formCard').style.display = 'block';
+    document.getElementById('name').value = '';
+    document.getElementById('dob').value = '';
+    document.getElementById('gender').value = '';
+    document.getElementById('status').value = '';
+  }
+</script>
+
+</body>
+</html>
